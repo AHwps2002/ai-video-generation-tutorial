@@ -2,6 +2,10 @@
 
 《AI 视频生成实战教程》PDF 与 Word 源文件。
 
+## 在线网页
+
+- [在线阅读](https://ahwps2002.github.io/ai-video-generation-tutorial/)
+
 ## 下载
 
 - [PDF 版](ai-video-generation-tutorial.pdf)
@@ -27,5 +31,6 @@
 
 ## 说明
 
+- 网页版为响应式 HTML，支持手机阅读和目录跳转。
 - PDF 为阅读版，Word 为可继续编辑的源文件。
 - 工具版本、价格与可用地区会变化，请以各平台官网为准。
