@@ -1,0 +1,615 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI 视频生成实战教程</title>
+<meta name="description" content="AI 视频生成实战教程：从想法、分镜、提示词到成片的完整工作流。涵盖文生视频、图生视频、声音、剪辑、案例、成本与合规。">
+<meta name="theme-color" content="#0b2545">
+<meta property="og:title" content="AI 视频生成实战教程">
+<meta property="og:description" content="AI 视频生成实战教程：从想法、分镜、提示词到成片的完整工作流。">
+<meta property="og:type" content="article">
+<style>
+
+:root{
+  --navy:#0b2545;
+  --blue:#0f4c81;
+  --accent:#1f6feb;
+  --cyan:#38bdf8;
+  --bg:#f4f7fb;
+  --card:#ffffff;
+  --text:#1f2937;
+  --muted:#64748b;
+  --border:#e2e8f0;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+html,body{max-width:100%;overflow-x:hidden}
+body{
+  margin:0;
+  background:var(--bg);
+  color:var(--text);
+  font-family:system-ui,-apple-system,"Segoe UI","Microsoft YaHei","PingFang SC",sans-serif;
+  line-height:1.8;
+  -webkit-font-smoothing:antialiased;
+}
+p,li,a,td,th,.callout{overflow-wrap:anywhere;word-break:break-word}
+a{color:var(--accent)}
+.skip-link{
+  position:absolute;left:-9999px;top:0;background:#fff;color:var(--navy);
+  padding:10px 14px;border-radius:0 0 8px 0;z-index:100;
+}
+.skip-link:focus{left:0}
+.hero{
+  position:relative;
+  overflow:hidden;
+  padding:72px 24px 64px;
+  color:#fff;
+  background:
+    radial-gradient(circle at 15% 15%, rgba(56,189,248,.22), transparent 36%),
+    radial-gradient(circle at 85% 70%, rgba(99,102,241,.20), transparent 40%),
+    linear-gradient(135deg,#060b18 0%,#0b2545 55%,#123b6b 100%);
+}
+.hero::after{
+  content:"";
+  position:absolute;
+  right:-140px;top:-140px;
+  width:420px;height:420px;
+  border:1px solid rgba(125,211,252,.18);
+  border-radius:50%;
+  box-shadow:0 0 0 40px rgba(125,211,252,.04),0 0 0 80px rgba(125,211,252,.03);
+  pointer-events:none;
+}
+.hero-inner{max-width:1180px;margin:0 auto;position:relative;z-index:1}
+.eyebrow{
+  margin:0 0 14px;
+  color:#8fe3ff;
+  font-size:.78rem;
+  font-weight:800;
+  letter-spacing:.18em;
+}
+.hero h1{
+  margin:0 0 14px;
+  font-size:clamp(2.2rem,5vw,4rem);
+  line-height:1.12;
+  letter-spacing:-.02em;
+  font-weight:800;
+}
+.subtitle{
+  margin:0 0 14px;
+  max-width:760px;
+  color:#dbeafe;
+  font-size:clamp(1.05rem,2vw,1.35rem);
+}
+.meta{margin:0 0 26px;color:#9fb3cc;font-size:.95rem}
+.actions{display:flex;gap:12px;flex-wrap:wrap}
+.btn{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  padding:12px 20px;
+  border-radius:999px;
+  border:1px solid rgba(255,255,255,.28);
+  color:#fff;
+  text-decoration:none;
+  font-weight:700;
+  font-size:.95rem;
+  transition:transform .18s ease,background .18s ease,border-color .18s ease;
+}
+.btn:hover{transform:translateY(-2px);border-color:rgba(255,255,255,.55);background:rgba(255,255,255,.08)}
+.btn.primary{background:var(--cyan);border-color:var(--cyan);color:#06213a}
+.btn.primary:hover{background:#7dd3fc}
+.layout{
+  max-width:1280px;
+  margin:0 auto;
+  padding:32px 24px 72px;
+  display:grid;
+  grid-template-columns:280px minmax(0,1fr);
+  gap:32px;
+  align-items:start;
+}
+.sidebar{
+  position:sticky;
+  top:20px;
+  max-height:calc(100vh - 40px);
+  overflow:auto;
+  padding:16px;
+  background:var(--card);
+  border:1px solid var(--border);
+  border-radius:18px;
+  box-shadow:0 10px 30px rgba(15,23,42,.05);
+}
+.sidebar-head{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  padding:2px 8px 12px;
+  margin-bottom:6px;
+  border-bottom:1px solid var(--border);
+}
+.sidebar-title{font-weight:800;color:var(--navy)}
+.sidebar-count{font-size:.78rem;color:var(--muted)}
+.toc a{
+  display:block;
+  padding:6px 8px;
+  margin:1px 0;
+  border-radius:8px;
+  color:#334155;
+  text-decoration:none;
+  font-size:.92rem;
+  line-height:1.45;
+}
+.toc a:hover{background:#eff6ff;color:var(--blue)}
+.toc a.active{background:#e0f2fe;color:var(--blue);font-weight:700}
+.toc .nav-h1{font-weight:800;color:var(--navy);margin-top:6px}
+.toc .nav-h2{padding-left:20px;font-size:.86rem;color:var(--muted)}
+.content{min-width:0}
+.chapter{
+  max-width:100%;
+  min-width:0;
+  background:var(--card);
+  border:1px solid var(--border);
+  border-radius:22px;
+  padding:36px 40px;
+  margin-bottom:28px;
+  box-shadow:0 10px 30px rgba(15,23,42,.04);
+}
+.chapter h1{
+  margin:0 0 8px;
+  padding-bottom:14px;
+  color:var(--navy);
+  font-size:2rem;
+  line-height:1.28;
+  border-bottom:3px solid #2f80ed;
+}
+h2{margin:32px 0 10px;color:var(--blue);font-size:1.35rem;line-height:1.4}
+h3{margin:22px 0 8px;color:var(--accent);font-size:1.1rem;line-height:1.4}
+p{margin:0 0 14px;text-indent:2em}
+ul,ol{margin:0 0 16px 1.35em;padding-left:1.15em}
+li{margin:5px 0}
+li p{text-indent:0}
+strong{color:#0b2545}
+code{
+  font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;
+  background:#f1f5f9;
+  padding:2px 5px;
+  border-radius:4px;
+  font-size:.9em;
+}
+pre{
+  margin:18px 0 22px;
+  padding:18px;
+  overflow:auto;
+  border-radius:12px;
+  background:#0b172a;
+  color:#e2e8f0;
+}
+pre code{background:transparent;color:inherit;padding:0;font-size:.9rem;line-height:1.55}
+.table-wrap{overflow-x:auto;margin:16px 0 22px;border:1px solid var(--border);border-radius:12px}
+table{width:100%;border-collapse:collapse;font-size:.92rem;background:#fff}
+th{
+  padding:10px 12px;
+  color:#fff;
+  background:var(--blue);
+  text-align:left;
+  font-weight:700;
+  white-space:nowrap;
+}
+td{padding:10px 12px;vertical-align:top;border-top:1px solid var(--border)}
+tbody tr:nth-child(even) td{background:#f8fafc}
+.callout{
+  margin:18px 0 22px;
+  padding:14px 18px;
+  border-left:4px solid #2f80ed;
+  border-radius:8px;
+  background:#f0f7ff;
+  color:#122b45;
+  text-indent:0;
+}
+.callout strong{color:#0b2545}
+.page-footer{
+  margin-top:12px;
+  padding:22px 8px;
+  color:var(--muted);
+  font-size:.86rem;
+  text-align:center;
+}
+.page-footer a{color:var(--blue);text-decoration:none;font-weight:700}
+.toc-toggle{
+  display:none;
+  position:fixed;
+  right:18px;
+  bottom:18px;
+  z-index:60;
+  padding:12px 16px;
+  border:0;
+  border-radius:999px;
+  background:var(--navy);
+  color:#fff;
+  font-size:.9rem;
+  font-weight:700;
+  box-shadow:0 10px 24px rgba(11,37,69,.28);
+  cursor:pointer;
+}
+.sidebar-backdrop{display:none}
+.heading-anchor{scroll-margin-top:24px}
+@media (max-width:960px){
+  .layout{display:block;padding:20px 16px 84px}
+  .sidebar{
+    position:fixed;
+    left:0;top:0;bottom:0;
+    width:min(330px,86vw);
+    max-height:none;
+    border-radius:0 18px 18px 0;
+    z-index:70;
+    transform:translateX(-105%);
+    transition:transform .25s ease;
+  }
+  .sidebar.open{transform:translateX(0)}
+  .sidebar-backdrop{
+    display:block;
+    position:fixed;
+    inset:0;
+    z-index:65;
+    background:rgba(2,6,23,.45);
+    opacity:0;
+    pointer-events:none;
+    transition:opacity .25s ease;
+  }
+  .sidebar-backdrop.show{opacity:1;pointer-events:auto}
+  .toc-toggle{display:block}
+  .chapter{padding:26px 20px;border-radius:16px}
+  .chapter h1{font-size:1.6rem}
+}
+@media (max-width:640px){
+  .hero{padding:48px 18px 42px}
+  .subtitle{font-size:1.05rem}
+  p{text-indent:1.6em}
+}
+@media print{
+  .sidebar,.toc-toggle,.sidebar-backdrop,.hero .actions,.page-footer .back-to-top{display:none!important}
+  .layout{display:block;padding:0}
+  .chapter{box-shadow:none;border:0;padding:0;margin:0 0 24px}
+  body{background:#fff}
+  .hero{padding:24px 0;background:#fff;color:#000}
+  .hero .subtitle,.hero .meta{color:#333}
+  a{color:#000;text-decoration:none}
+}
+
+</style>
+</head>
+<body id="top">
+<a class="skip-link" href="#content">跳到正文</a>
+<header class="hero">
+<div class="hero-inner">
+<p class="eyebrow">AI VIDEO GENERATION · 2026</p>
+<h1>AI 视频生成实战教程</h1>
+<p class="subtitle">从想法、分镜、提示词到成片的完整工作流</p>
+<p class="meta">12 章 · 3 个附录 · 约 30 页 · 2026 年 12 月</p>
+<div class="actions">
+<a class="btn primary" href="ai-video-generation-tutorial.pdf" download>下载 PDF</a>
+<a class="btn" href="ai-video-generation-tutorial.docx" download>下载 Word</a>
+</div>
+</div>
+</header>
+<button class="toc-toggle" id="tocToggle" aria-label="打开目录">☰ 目录</button>
+<div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+<div class="layout">
+<aside class="sidebar" id="sidebar">
+<div class="sidebar-head"><span class="sidebar-title">目录</span><span class="sidebar-count" id="tocCount"></span></div>
+<nav class="toc" id="toc" aria-label="目录">
+<a class="nav-h1" href="#h0">前言</a><a class="nav-h1" href="#h1">第1章 认识 AI 视频生成</a><a class="nav-h2" href="#h2">1.1 AI 视频生成在做什么</a><a class="nav-h2" href="#h3">1.2 三条基本路径</a><a class="nav-h2" href="#h4">1.3 2026 年的工具地图</a><a class="nav-h2" href="#h5">1.4 能力边界与常见误区</a><a class="nav-h1" href="#h6">第2章 开始前的准备</a><a class="nav-h2" href="#h7">2.1 先定规格</a><a class="nav-h2" href="#h8">2.2 账号、额度与网络</a><a class="nav-h2" href="#h9">2.3 素材准备</a><a class="nav-h2" href="#h10">2.4 工作区与命名</a><a class="nav-h2" href="#h11">2.5 法律与版权前置检查</a><a class="nav-h1" href="#h12">第3章 从创意到分镜</a><a class="nav-h2" href="#h13">3.1 一句话创意</a><a class="nav-h2" href="#h14">3.2 短视频的基本结构</a><a class="nav-h2" href="#h15">3.3 分镜表</a><a class="nav-h2" href="#h16">3.4 镜头语言基础</a><a class="nav-h2" href="#h17">3.5 从分镜到生成顺序</a><a class="nav-h1" href="#h18">第4章 提示词：把想法写成镜头</a><a class="nav-h2" href="#h19">4.1 六要素公式</a><a class="nav-h2" href="#h20">4.2 主体与动作</a><a class="nav-h2" href="#h21">4.3 环境与风格</a><a class="nav-h2" href="#h22">4.4 镜头与光线</a><a class="nav-h2" href="#h23">4.5 声音与约束</a><a class="nav-h2" href="#h24">4.6 负向提示词</a><a class="nav-h2" href="#h25">4.7 迭代方法</a><a class="nav-h2" href="#h26">4.8 三个提示词模板</a><a class="nav-h1" href="#h27">第5章 图生视频与一致性</a><a class="nav-h2" href="#h28">5.1 为什么优先图生视频</a><a class="nav-h2" href="#h29">5.2 角色一致性</a><a class="nav-h2" href="#h30">5.3 场景与风格一致性</a><a class="nav-h2" href="#h31">5.4 首尾帧与多镜头</a><a class="nav-h2" href="#h32">5.5 一致性工作流</a><a class="nav-h1" href="#h33">第6章 生成、筛选与迭代</a><a class="nav-h2" href="#h34">6.1 批量生成</a><a class="nav-h2" href="#h35">6.2 种子、参数与随机性</a><a class="nav-h2" href="#h36">6.3 筛选标准</a><a class="nav-h2" href="#h37">6.4 常见失败与修复</a><a class="nav-h2" href="#h38">6.5 迭代节奏</a><a class="nav-h1" href="#h39">第7章 声音、配音与数字人</a><a class="nav-h2" href="#h40">7.1 AI 配音</a><a class="nav-h2" href="#h41">7.2 音乐与音效</a><a class="nav-h2" href="#h42">7.3 对口型与数字人</a><a class="nav-h2" href="#h43">7.4 混音与响度</a><a class="nav-h2" href="#h44">7.5 声音版权</a><a class="nav-h1" href="#h45">第8章 剪辑、字幕与成片</a><a class="nav-h2" href="#h46">8.1 剪辑节奏</a><a class="nav-h2" href="#h47">8.2 转场与连续性</a><a class="nav-h2" href="#h48">8.3 字幕</a><a class="nav-h2" href="#h49">8.4 调色与画面统一</a><a class="nav-h2" href="#h50">8.5 导出设置</a><a class="nav-h1" href="#h51">第9章 三个完整实战案例</a><a class="nav-h2" href="#h52">9.1 案例 A：15 秒护肤品广告</a><a class="nav-h2" href="#h53">9.2 案例 B：30 秒知识讲解</a><a class="nav-h2" href="#h54">9.3 案例 C：15 秒竖屏短视频</a><a class="nav-h2" href="#h55">9.4 复盘</a><a class="nav-h1" href="#h56">第10章 效率、成本与团队协作</a><a class="nav-h2" href="#h57">10.1 成本结构</a><a class="nav-h2" href="#h58">10.2 免费与低成本方案</a><a class="nav-h2" href="#h59">10.3 批量生产</a><a class="nav-h2" href="#h60">10.4 团队协作</a><a class="nav-h1" href="#h61">第11章 版权、伦理与平台合规</a><a class="nav-h2" href="#h62">11.1 版权归属</a><a class="nav-h2" href="#h63">11.2 肖像权与声音权</a><a class="nav-h2" href="#h64">11.3 深度合成标识与平台规则</a><a class="nav-h2" href="#h65">11.4 广告与内容合规</a><a class="nav-h2" href="#h66">11.5 伦理清单</a><a class="nav-h1" href="#h67">第12章 常见问题与术语</a><a class="nav-h2" href="#h68">12.1 常见问题</a><a class="nav-h2" href="#h69">12.2 术语表</a><a class="nav-h2" href="#h70">12.3 30 天学习路径</a><a class="nav-h1" href="#h71">附录 A 提示词模板</a><a class="nav-h2" href="#h72">A.1 产品特写</a><a class="nav-h2" href="#h73">A.2 人物情绪</a><a class="nav-h2" href="#h74">A.3 风景空镜</a><a class="nav-h2" href="#h75">A.4 动画短片</a><a class="nav-h2" href="#h76">A.5 教学空镜</a><a class="nav-h1" href="#h77">附录 B 分镜表与检查清单</a><a class="nav-h2" href="#h78">B.1 分镜表</a><a class="nav-h2" href="#h79">B.2 发布前检查清单</a><a class="nav-h1" href="#h80">附录 C 工具与参考链接</a>
+</nav>
+</aside>
+<main class="content" id="content">
+<section class="chapter">
+<h1 class="heading-anchor" id="h0">前言</h1>
+<p>过去，制作一条视频通常意味着写脚本、找演员、租场地、拍摄、剪辑、配音和调色。今天，只要有一台能上网的电脑或手机，个人创作者也可以借助 AI 完成其中大部分环节。AI 视频生成不是“点一下就有成片”的魔法，而是一套新的工作流：先把想法写成可执行的镜头，再用提示词、参考图和生成工具反复迭代，最后用剪辑、声音和字幕把片段组织成完整作品。</p>
+<p>本教程面向三类读者：想做短视频的内容创作者、想把 AI 用于课堂教学的教师，以及需要制作产品广告、企业宣传片或培训素材的团队。你不需要会编程，也不需要专业的摄影设备；但需要愿意把“感觉”拆成“镜头”，把“好看”拆成“可检查的标准”。</p>
+<p>全书分为十二章。前三章解决“做什么”和“怎么准备”；第四至六章讲提示词、图生视频和生成迭代；第七至八章讲声音与剪辑；第九章给出三个完整案例；第十至十二章讨论成本、合规与常见问题。附录提供提示词模板、分镜表和检查清单，可以直接打印或复制使用。</p>
+<p>需要提醒的是，AI 视频工具在 2026 年仍处于快速变化中。模型版本、价格、可用地区、生成时长和版权条款可能随时调整。本教程以公开信息为基础，尽量讲清楚不随版本变化的方法；具体功能和价格，请以你使用的平台官网为准。</p>
+<div class="callout">使用建议：第一次阅读时，先通读第一至四章，然后选一个 15 秒的小项目完整做一遍。不要一开始就追求“电影级大片”；先完成一条能交付的视频，再逐步提高质量。</div>
+</section>
+<section class="chapter">
+<h1 class="heading-anchor" id="h1">第1章 认识 AI 视频生成</h1>
+<h2 class="heading-anchor" id="h2">1.1 AI 视频生成在做什么</h2>
+<p>AI 视频生成，是用模型根据文字、图片、音频或视频片段，合成一段新的视频。它通常不直接“理解整个世界”，而是根据训练中学到的视觉规律，预测一段连续画面应该怎样变化。因此，它擅长生成氛围、风格、运动和镜头感，但在精确动作、文字、数字、品牌标识和多角色互动上仍需要人类检查。</p>
+<p>从制作角度看，AI 视频生成解决的是“镜头素材”问题，而不是“整条视频”问题。模型可以给你 5 秒的海边日落、10 秒的产品特写、15 秒的人物口播，但要把这些片段变成一条有开头、有节奏、有信息的成片，仍然需要脚本、分镜、配音、字幕和剪辑。</p>
+<h2 class="heading-anchor" id="h3">1.2 三条基本路径</h2>
+<p><strong>文生视频</strong>：只输入文字描述，模型直接生成画面。适合快速找感觉、做概念片、生成空镜和氛围镜头。缺点是同一角色在不同镜头间容易变化，复杂动作容易失真。</p>
+<p><strong>图生视频</strong>：先提供一张参考图，再让模型把这张图“动起来”。这是目前最稳定的生产方式之一：角色、产品、场景和构图先由图确定，视频只负责运动、镜头和情绪。做品牌内容、人物短片和产品广告时，优先考虑图生视频。</p>
+<p><strong>视频生视频与视频编辑</strong>：把已有视频作为输入，进行风格迁移、补帧、延长、替换背景、改变镜头运动或局部重绘。它适合把实拍素材转成动画风格，也适合修复生成片段中的小问题。</p>
+<h2 class="heading-anchor" id="h4">1.3 2026 年的工具地图</h2>
+<p>下表按用途列出代表工具，不是完整榜单。产品版本、价格、可用地区和商用条款变化很快，使用前请查看官网。</p>
+<div class="table-wrap"><table><thead><tr><th>类型</th><th>代表工具</th><th>适合场景</th><th>注意</th></tr></thead><tbody><tr><td>综合文生/图生视频</td><td>Google Veo 3.1、Runway Gen-4.5、可灵 Kling 4.x、即梦 Seedance 2.x、通义万相 Wan 3.0、海螺、Luma、Pika</td><td>广告、短片、概念片、空镜</td><td>角色一致性、时长和价格差异大</td></tr><tr><td>视频编辑与重绘</td><td>Runway、Adobe Firefly、可灵、即梦、剪映</td><td>风格迁移、局部修改、延长镜头</td><td>注意输入素材的版权</td></tr><tr><td>数字人/口播</td><td>HeyGen、Synthesia、D-ID、腾讯智影、剪映数字人</td><td>课程、播报、营销、培训</td><td>必须取得肖像与声音授权</td></tr><tr><td>音频与音乐</td><td>ElevenLabs、Suno、Udio、海螺音频、剪映</td><td>配音、配乐、音效</td><td>检查商用许可与平台规则</td></tr><tr><td>后期剪辑</td><td>剪映专业版、CapCut、Premiere Pro、DaVinci Resolve、After Effects</td><td>剪辑、字幕、调色、合成</td><td>建议先粗剪再精剪</td></tr></tbody></table></div>
+<div class="callout">版本提示：OpenAI 的 Sora 2 应用已停用，API 也已终止；网上仍以 Sora 为核心的旧教程，请先确认工具是否还能使用。选择工具时，稳定可用、可商用、能持续出片，比“演示视频惊艳”更重要。</div>
+<h2 class="heading-anchor" id="h5">1.4 能力边界与常见误区</h2>
+<p>AI 视频目前最擅长的是：氛围、光影、材质、慢动作、镜头运动、风格化场景。最不擅长的是：精确的文字和数字、复杂手部动作、多人互动、连续长镜头、严格物理因果、品牌标识的准确还原。</p>
+<p>常见误区有四个：</p>
+<ul><li>把 AI 当成“自动导演”，只写一句“做一个高级感视频”；</li><li>一条提示词里塞入过多动作，导致人物变形或镜头混乱；</li><li>忽略参考图，指望模型记住上一镜头的角色；</li><li>不剪辑、不配音、不加字幕，直接把生成片段当成品。</li></ul>
+<p>正确的心态是：把 AI 当成一个需要明确指令的摄影团队。你给它越清楚的脚本、参考和边界，它越可能给出可用的素材。</p>
+</section>
+<section class="chapter">
+<h1 class="heading-anchor" id="h6">第2章 开始前的准备</h1>
+<h2 class="heading-anchor" id="h7">2.1 先定规格</h2>
+<p>在打开任何工具之前，先写下五个参数：平台、时长、画幅、风格、交付时间。</p>
+<div class="table-wrap"><table><thead><tr><th>参数</th><th>常见选择</th><th>说明</th></tr></thead><tbody><tr><td>平台</td><td>抖音/视频号/小红书/B站/YouTube</td><td>决定画幅、节奏和标题方式</td></tr><tr><td>时长</td><td>15 秒/30 秒/1 分钟/3 分钟</td><td>越短越要求开头抓人</td></tr><tr><td>画幅</td><td>9:16 竖屏、16:9 横屏、1:1 方形</td><td>竖屏适合手机，横屏适合课程和广告</td></tr><tr><td>风格</td><td>写实、电影感、动画、水墨、赛博、产品广告</td><td>风格要在全片统一</td></tr><tr><td>交付</td><td>当天/三天/一周</td><td>决定用免费额度试错还是直接付费</td></tr></tbody></table></div>
+<p>把这张规格表放在项目文件夹里。后面每一次生成、剪辑和导出，都回来对照它，避免“做着做着变成另一种视频”。</p>
+<h2 class="heading-anchor" id="h8">2.2 账号、额度与网络</h2>
+<p>大多数平台提供免费额度或试用积分，但通常带有水印、时长限制、排队或分辨率限制。建议先用免费额度做 3 至 5 秒的测试，确认风格和角色可控后，再购买套餐或调用 API。</p>
+<p>如果使用海外工具，需要确认网络、支付方式和所在地区的可用性。如果主要面向国内平台，优先测试国内工具，因为中文提示词、竖屏模板、配音和字幕的适配往往更好。</p>
+<h2 class="heading-anchor" id="h9">2.3 素材准备</h2>
+<p>在生成之前，准备一个“素材包”：</p>
+<ul><li>角色参考图：正面、侧面、半身、全身，最好同一服装、同一光线；</li><li>产品图：白底图、场景图、细节图，确保商标和文字清晰；</li><li>场景参考：室内、室外、色调、时间、天气；</li><li>风格参考：电影截图、摄影作品、绘画风格，注意不要直接使用受版权保护的作品作为唯一风格来源；</li><li>声音参考：目标语速、音色、情绪、背景音乐类型。</li></ul>
+<p>参考图不是越多越好。一个角色准备 3 至 5 张高质量图片，通常比几十张杂乱图片更有效。</p>
+<h2 class="heading-anchor" id="h10">2.4 工作区与命名</h2>
+<p>建议建立这样的文件夹结构：</p>
+<pre><code>项目名/
+  01_脚本/
+  02_参考图/
+  03_生成视频/
+  04_音频/
+  05_剪辑工程/
+  06_导出/</code></pre>
+<p>文件名使用“日期_镜头号_版本”的格式，例如 <code>20261226_S01_v03.mp4</code>。AI 生成会产生大量相似文件，命名混乱会让你在剪辑时浪费大量时间。</p>
+<h2 class="heading-anchor" id="h11">2.5 法律与版权前置检查</h2>
+<p>在生成前先问自己：是否使用了真实人物、品牌标识、影视角色、受版权保护的音乐或美术作品？是否要模仿某位在世艺术家或知名演员？是否涉及医疗、金融、政治等敏感内容？如果答案是“是”，先确认授权和平台规则，再开始制作。</p>
+</section>
+<section class="chapter">
+<h1 class="heading-anchor" id="h12">第3章 从创意到分镜</h1>
+<h2 class="heading-anchor" id="h13">3.1 一句话创意</h2>
+<p>先用一句话写清楚：<strong>谁，在什么处境下，做了什么，结果如何。</strong> 例如：“一位早餐店老板，在清晨的巷口，把第一笼包子递给赶路的上班族。”这句话包含了人物、场景、动作和情绪，已经可以作为分镜的起点。</p>
+<p>一句话创意要避免抽象词。“展现都市人的孤独”不是镜头，“夜晚，一个男人独自坐在便利店玻璃窗前吃关东煮”才是镜头。</p>
+<h2 class="heading-anchor" id="h14">3.2 短视频的基本结构</h2>
+<p>15 至 30 秒的视频，通常使用四段结构：</p>
+<ol><li>1. <strong>钩子</strong>：前 1 至 3 秒，用冲突、问题、奇观或反常识抓住注意力；</li><li>2. <strong>展开</strong>：交代人物、场景和目标；</li><li>3. <strong>转折</strong>：出现变化、困难或意外；</li><li>4. <strong>落点</strong>：给出结果、行动或记忆点。</li></ol>
+<p>知识讲解视频可以把“钩子”换成问题，“落点”换成总结；产品广告可以把“转折”换成使用前后的对比。</p>
+<h2 class="heading-anchor" id="h15">3.3 分镜表</h2>
+<p>分镜表是把文字变成镜头的桥梁。每个镜头至少写清楚：时长、景别、画面内容、镜头运动、声音和备注。</p>
+<div class="table-wrap"><table><thead><tr><th>镜头</th><th>时长</th><th>景别</th><th>画面内容</th><th>镜头运动</th><th>声音</th></tr></thead><tbody><tr><td>S01</td><td>3s</td><td>特写</td><td>包子笼屉打开，蒸汽升起</td><td>固定，浅景深</td><td>蒸汽声、街头环境声</td></tr><tr><td>S02</td><td>4s</td><td>中景</td><td>老板把包子递给顾客</td><td>轻微手持跟拍</td><td>对话、塑料袋声</td></tr><tr><td>S03</td><td>3s</td><td>近景</td><td>顾客咬一口，表情放松</td><td>固定</td><td>咀嚼声、音乐进入</td></tr><tr><td>S04</td><td>2s</td><td>全景</td><td>清晨巷口，招牌亮起</td><td>缓慢拉远</td><td>音乐收束</td></tr></tbody></table></div>
+<p>分镜不要求一开始就完美。你可以先写 4 至 6 个镜头，生成后再调整顺序和时长。</p>
+<h2 class="heading-anchor" id="h16">3.4 镜头语言基础</h2>
+<div class="table-wrap"><table><thead><tr><th>元素</th><th>常见选择</th><th>作用</th></tr></thead><tbody><tr><td>景别</td><td>远景、全景、中景、近景、特写</td><td>控制信息量和情绪距离</td></tr><tr><td>机位</td><td>平视、俯拍、仰拍、侧面、过肩</td><td>改变权力感和代入感</td></tr><tr><td>运动</td><td>固定、推、拉、摇、移、跟、环绕、升降</td><td>控制节奏和视觉引导</td></tr><tr><td>光线</td><td>顺光、侧光、逆光、顶光、伦勃朗光</td><td>塑造质感和氛围</td></tr><tr><td>焦段</td><td>广角、标准、长焦、微距</td><td>控制空间感和背景虚化</td></tr></tbody></table></div>
+<p>写提示词时，一次只选一两个镜头运动。比如“中景，缓慢推近”比“先推再摇再环绕”更容易生成稳定画面。</p>
+<h2 class="heading-anchor" id="h17">3.5 从分镜到生成顺序</h2>
+<p>建议先做“关键镜头”：最能代表项目的 1 至 2 个镜头。关键镜头决定风格、角色和色调；确认后再批量生成其他镜头。不要一开始就把 20 个镜头全部生成，否则风格一变，全部返工。</p>
+</section>
+<section class="chapter">
+<h1 class="heading-anchor" id="h18">第4章 提示词：把想法写成镜头</h1>
+<h2 class="heading-anchor" id="h19">4.1 六要素公式</h2>
+<p>一个可用的提示词，通常包含六类信息：</p>
+<p><strong>主体 + 动作 + 环境 + 风格 + 镜头 + 约束</strong></p>
+<p>如果模型支持原生音频，再加第七类：<strong>声音</strong>（对白、环境声、音效、音乐）。</p>
+<p>例如：</p>
+<div class="callout">写实电影风格，清晨的海边，一位穿浅灰色风衣的年轻女性沿着湿润的沙滩缓慢行走，海风吹动衣角，远处有薄雾和灯塔；中景，镜头从侧面缓慢跟拍，35mm 镜头，浅景深，冷色晨光；画面稳定，人物面部清晰，无字幕，无多余人物，无变形。</div>
+<h2 class="heading-anchor" id="h20">4.2 主体与动作</h2>
+<p>主体要具体：年龄、服装、发型、材质、颜色。动作要单一、可执行：走、跑、转身、拿起、放下、看向镜头。避免“她很悲伤地回忆起过去”这类抽象描述，改成“她低头看着手中的旧照片，手指停住”。</p>
+<p>动作强度要匹配时长。5 秒的镜头只做一个动作；10 至 15 秒可以做一个“动作 + 反应”。动作越多，模型越容易失控。</p>
+<h2 class="heading-anchor" id="h21">4.3 环境与风格</h2>
+<p>环境要写时间、天气、地点和背景元素。风格要写媒介和质感，例如写实电影、商业摄影、日系手绘动画、水墨、定格动画、胶片颗粒、赛博朋克。风格描述尽量使用通用类型，不要直接写某位在世艺术家的名字。</p>
+<h2 class="heading-anchor" id="h22">4.4 镜头与光线</h2>
+<p>镜头信息包括景别、机位、运动、焦段和光线。常用组合：</p>
+<ul><li>产品广告：微距、浅景深、缓慢环绕、柔光箱；</li><li>人物短片：中景、侧逆光、轻微手持、长焦；</li><li>风景空镜：远景、缓慢推近、自然光、广角；</li><li>教学视频：中景、平视、固定机位、均匀柔光。</li></ul>
+<h2 class="heading-anchor" id="h23">4.5 声音与约束</h2>
+<p>支持原生音频的模型，可以在提示词里写“海浪声、远处的海鸥、轻微风声，无人声”。不要指望模型生成准确的对白和品牌口号；重要旁白建议后期配音。</p>
+<p>约束包括：时长、画幅、帧率、不要字幕、不要文字、不要品牌标识、不要多余人物、不要快速运动、不要脸部变形。约束不是越多越好，优先写最影响画面的 3 至 5 条。</p>
+<h2 class="heading-anchor" id="h24">4.6 负向提示词</h2>
+<p>如果平台支持负向提示词，可以写：模糊、低清晰度、变形、多余手指、脸部扭曲、文字乱码、水印、过曝、噪点、闪烁、跳帧、不自然运动。不同模型的负向词效果不同，建议用 A/B 测试确认。</p>
+<h2 class="heading-anchor" id="h25">4.7 迭代方法</h2>
+<p>不要一次改很多变量。推荐每次只改一个：</p>
+<ol><li>1. 先固定主体和风格，测试动作；</li><li>2. 再固定动作，测试镜头；</li><li>3. 再固定镜头，测试光线和色彩；</li><li>4. 最后微调负向词和约束。</li></ol>
+<p>每轮保留 2 至 3 个候选，记录提示词、种子、模型和参数。生成 5 至 10 次仍不稳定，通常是提示词结构或参考图有问题，而不是“再多试几次”就能解决。</p>
+<h2 class="heading-anchor" id="h26">4.8 三个提示词模板</h2>
+<p><strong>产品特写</strong></p>
+<div class="callout">高端护肤品广告，透明玻璃瓶置于黑色石台上，水珠沿瓶身滑落，背景是柔和的蓝紫色渐变；近景微距，镜头缓慢环绕，柔光箱反射，商业摄影风格，8 秒，竖屏 9:16，无文字，无品牌标识，画面稳定。</div>
+<p><strong>人物情绪</strong></p>
+<div class="callout">写实电影风格，雨夜的公交站，一位穿深色外套的中年男人坐在长椅上，手里握着一把湿伞，低头看手机，屏幕的光照在脸上；中景，固定机位，浅景深，冷蓝色调，环境声只有雨声和远处车流，无对白，无字幕。</div>
+<p><strong>教学空镜</strong></p>
+<div class="callout">明亮的手绘动画风格，一间整洁的书房，桌面上有笔记本、台灯和一杯热茶，阳光从窗户斜射进来，灰尘在光束中缓慢浮动；中景，镜头缓慢推进，暖色，画面干净，无人物，无文字。</div>
+</section>
+<section class="chapter">
+<h1 class="heading-anchor" id="h27">第5章 图生视频与一致性</h1>
+<h2 class="heading-anchor" id="h28">5.1 为什么优先图生视频</h2>
+<p>文生视频的随机性较大，同一个角色在不同镜头中很容易“换脸”。图生视频把角色、产品、场景先固定下来，再让模型处理运动，因此更适合连续镜头、品牌内容和人物短片。</p>
+<h2 class="heading-anchor" id="h29">5.2 角色一致性</h2>
+<p>角色一致性需要三件事：<strong>统一的角色设定、稳定的参考图、跨镜头复用的提示词</strong>。建议为每个角色建立“角色卡”：</p>
+<ul><li>3 至 5 张参考图：正面、侧面、半身、全身；</li><li>固定描述：年龄、发型、服装、配饰、体型；</li><li>固定风格词：写实、动画、胶片、色调；</li><li>固定镜头词：焦段、景别、光线；</li><li>固定种子：如果平台支持，沿用同一 seed。</li></ul>
+<p>部分工具提供“角色参考”或“多图融合”功能，可以把多张参考图放进同一个角色设定中。使用前确认该功能是否会影响画面构图和版权。</p>
+<h2 class="heading-anchor" id="h30">5.3 场景与风格一致性</h2>
+<p>场景一致性靠“色彩、光线、材质、时间”四个变量。为项目建立一张“风格板”：主色、辅色、光源方向、镜头焦段、颗粒感、画面比例。每个提示词都带上同一组风格词，不要一会儿写“电影感”，一会儿写“赛博朋克”。</p>
+<h2 class="heading-anchor" id="h31">5.4 首尾帧与多镜头</h2>
+<p>很多工具支持指定首帧和尾帧。首尾帧适合做转场、变形、物体出现或消失。多镜头叙事时，尽量让相邻镜头的动作方向、光线和人物位置保持连续；如果两个镜头差异太大，用剪辑转场而不是强行让模型生成。</p>
+<h2 class="heading-anchor" id="h32">5.5 一致性工作流</h2>
+<p>推荐流程：</p>
+<ol><li>1. 用图像生成或实拍确定关键帧；</li><li>2. 为每个角色建立角色卡；</li><li>3. 先做关键镜头，确认风格；</li><li>4. 按分镜批量生成 3 至 5 个候选；</li><li>5. 用同 seed、同风格词、同镜头词迭代；</li><li>6. 进入剪辑前统一命名和编号。</li></ol>
+<p>如果角色仍然漂移，优先减少镜头运动、改为固定机位、缩短时长，或者回到图生视频而不是继续加提示词。</p>
+</section>
+<section class="chapter">
+<h1 class="heading-anchor" id="h33">第6章 生成、筛选与迭代</h1>
+<h2 class="heading-anchor" id="h34">6.1 批量生成</h2>
+<p>AI 视频是概率型工具。一个镜头生成 3 至 5 个候选，再从中挑选，通常比只生成一次更高效。批量生成时，保持提示词主体不变，只改变一个变量（动作强度、镜头运动、光线、时长），方便比较。</p>
+<h2 class="heading-anchor" id="h35">6.2 种子、参数与随机性</h2>
+<p>种子（seed）用于复现同一组随机结果。找到满意的画面后，记录 seed、模型版本、分辨率、时长、提示词和参考图。不同平台的 seed 含义不同，但“记录可复现参数”是通用习惯。</p>
+<p>运动强度、镜头控制、提示词遵从度等参数，建议先用默认值，再逐项调整。参数不是越高越好：运动强度过高容易变形，遵从度过高可能让画面僵硬。</p>
+<h2 class="heading-anchor" id="h36">6.3 筛选标准</h2>
+<div class="table-wrap"><table><thead><tr><th>维度</th><th>检查内容</th><th>不合格表现</th></tr></thead><tbody><tr><td>运动</td><td>动作是否自然、符合物理</td><td>瞬移、抖动、肢体扭曲</td></tr><tr><td>身份</td><td>人物脸、发型、服装是否一致</td><td>换脸、五官漂移、衣服变色</td></tr><tr><td>构图</td><td>主体位置、景别、画面平衡</td><td>主体出画、构图漂移</td></tr><tr><td>提示词</td><td>是否完成指定动作和场景</td><td>漏掉关键元素、添加多余人物</td></tr><tr><td>文字</td><td>画面中的文字、标识是否可读</td><td>乱码、错字、品牌变形</td></tr><tr><td>音频</td><td>口型、环境声、对白是否同步</td><td>嘴型不对、音画错位</td></tr><tr><td>质感</td><td>光线、材质、颗粒是否统一</td><td>过曝、塑料感、噪点</td></tr></tbody></table></div>
+<h2 class="heading-anchor" id="h37">6.4 常见失败与修复</h2>
+<div class="table-wrap"><table><thead><tr><th>问题</th><th>可能原因</th><th>修复</th></tr></thead><tbody><tr><td>人物换脸</td><td>参考图不足、镜头运动过大</td><td>增加角色参考，改固定机位，缩短时长</td></tr><tr><td>手部变形</td><td>手部动作复杂、分辨率低</td><td>减少手部动作，改近景或切镜</td></tr><tr><td>文字乱码</td><td>模型不擅长生成文字</td><td>后期加字幕，提示词写“无文字”</td></tr><tr><td>镜头乱飞</td><td>运动描述太多</td><td>只保留一个运镜，降低运动强度</td></tr><tr><td>画面闪烁</td><td>生成帧率不稳、风格冲突</td><td>换模型，降低运动，后期补帧</td></tr><tr><td>口型不齐</td><td>先视频后配音</td><td>用对口型工具，或先配音再生成</td></tr></tbody></table></div>
+<h2 class="heading-anchor" id="h38">6.5 迭代节奏</h2>
+<p>给每个镜头设一个预算：最多生成 5 次。5 次仍不行，回到分镜和参考图，而不是继续抽卡。把失败原因写进项目日志，下一次同类镜头就能少走弯路。</p>
+</section>
+<section class="chapter">
+<h1 class="heading-anchor" id="h39">第7章 声音、配音与数字人</h1>
+<h2 class="heading-anchor" id="h40">7.1 AI 配音</h2>
+<p>AI 配音的基本流程是：写口语稿、切分句子、选择音色、调整语速与情绪、试听、替换生僻词发音。口语稿要短句、少术语、少括号；把长句拆成两三句，听起来更自然。</p>
+<p>选择音色时，先确定“年龄感、气质、语速、口音”。知识讲解适合清晰、平稳、略慢的音色；广告适合有情绪起伏但不过度夸张的音色；儿童内容需要更明亮的音色。重要项目建议用真人配音或经过授权的声音克隆，并保留授权记录。</p>
+<h2 class="heading-anchor" id="h41">7.2 音乐与音效</h2>
+<p>配乐的作用是控制情绪和节奏，不是填满所有空白。15 秒视频通常只需要一段音乐；30 秒以上可以按“开场—展开—落点”做三段变化。音乐音量通常低于人声 10 至 15 dB，避免盖住对白。</p>
+<p>音效可以增强真实感：脚步声、开门声、蒸汽声、键盘声、环境底噪。AI 生成的音效要注意与画面同步；如果模型不支持原生音效，可以在剪辑软件中添加。</p>
+<h2 class="heading-anchor" id="h42">7.3 对口型与数字人</h2>
+<p>数字人适合课程、播报、客服和营销口播。制作时注意：人物正面、光线均匀、背景简洁、脚本口语化；先确定配音，再让口型匹配。使用真人形象或声音时，必须取得明确授权；不要用名人、同事或陌生人的脸和声音制作未经同意的视频。</p>
+<h2 class="heading-anchor" id="h43">7.4 混音与响度</h2>
+<p>导出前检查：人声是否清晰、音乐是否盖住人声、音效是否突然变大、左右声道是否平衡。短视频平台通常会对响度做归一化，但仍建议把峰值控制在 -1 dB 左右，整体响度保持稳定。</p>
+<h2 class="heading-anchor" id="h44">7.5 声音版权</h2>
+<p>使用平台曲库、AI 音乐或购买授权的音乐时，确认是否允许商用、是否允许二次剪辑、是否需要署名。不要从视频平台直接下载热门歌曲作为背景音乐；不要使用未经授权的影视原声、游戏音效或名人声音。</p>
+</section>
+<section class="chapter">
+<h1 class="heading-anchor" id="h45">第8章 剪辑、字幕与成片</h1>
+<h2 class="heading-anchor" id="h46">8.1 剪辑节奏</h2>
+<p>短视频的节奏通常比长视频快。开头 3 秒内要有信息或视觉变化；每个镜头只承担一个信息点；删除重复、拖沓和没有信息量的画面。可以用“3 秒一个变化”作为剪辑检查：如果 3 秒内画面、声音或信息都没有变化，观众可能已经划走。</p>
+<h2 class="heading-anchor" id="h47">8.2 转场与连续性</h2>
+<p>优先使用硬切，而不是花哨转场。硬切干净、专业，也不会暴露 AI 片段之间的不一致。需要转场时，用动作匹配、声音先行、遮挡、光线变化等自然方式，而不是频繁使用旋转、闪白、缩放。</p>
+<p>连续性检查：人物服装、发型、光线方向、道具位置、运动方向是否一致；相邻镜头的景别是否变化过大；画面内文字是否与旁白冲突。</p>
+<h2 class="heading-anchor" id="h48">8.3 字幕</h2>
+<p>字幕要短、准、易读。每行不超过 15 至 18 个汉字，最多两行；关键词可以加粗或变色，但不要整段高亮。竖屏视频要留出平台 UI 的安全区，避免字幕被头像、点赞按钮和进度条遮挡。</p>
+<p>AI 自动字幕会有错别字，尤其是人名、专业术语、数字和英文缩写。发布前逐句校对；重要信息可以用画面字卡补充，但不要让字卡遮住主体。</p>
+<h2 class="heading-anchor" id="h49">8.4 调色与画面统一</h2>
+<p>AI 片段常出现色温、对比度和饱和度不一致。剪辑时先统一白平衡和曝光，再统一色调。不要对每个镜头单独加滤镜；先建立一组项目 LUT 或调色参数，再逐镜头微调。</p>
+<h2 class="heading-anchor" id="h50">8.5 导出设置</h2>
+<p>常见导出设置：</p>
+<div class="table-wrap"><table><thead><tr><th>平台</th><th>画幅</th><th>分辨率</th><th>帧率</th><th>编码</th></tr></thead><tbody><tr><td>抖音/视频号/小红书</td><td>9:16</td><td>1080×1920</td><td>30fps</td><td>H.264</td></tr><tr><td>B站/YouTube</td><td>16:9</td><td>1920×1080 或 3840×2160</td><td>30/60fps</td><td>H.264/H.265</td></tr><tr><td>课程/会议</td><td>16:9</td><td>1920×1080</td><td>25/30fps</td><td>H.264</td></tr><tr><td>大屏播放</td><td>16:9</td><td>3840×2160</td><td>30fps</td><td>H.265</td></tr></tbody></table></div>
+<p>导出前检查：无黑帧、无音画不同步、无字幕错位、无未授权素材、文件名和版本号正确。</p>
+</section>
+<section class="chapter">
+<h1 class="heading-anchor" id="h51">第9章 三个完整实战案例</h1>
+<h2 class="heading-anchor" id="h52">9.1 案例 A：15 秒护肤品广告</h2>
+<p>目标：竖屏 9:16，15 秒，高端、干净、冷色。分镜：</p>
+<div class="table-wrap"><table><thead><tr><th>镜头</th><th>时长</th><th>画面</th><th>生成方式</th><th>声音</th></tr></thead><tbody><tr><td>S01</td><td>4s</td><td>黑色石台上，玻璃瓶被水珠包围</td><td>文生视频/图生视频</td><td>水滴声、低频氛围</td></tr><tr><td>S02</td><td>4s</td><td>微距，水珠沿瓶身滑落</td><td>图生视频，固定机位</td><td>水珠声、音乐进入</td></tr><tr><td>S03</td><td>4s</td><td>蓝紫色背景，瓶身缓慢旋转</td><td>图生视频，缓慢环绕</td><td>音乐渐强</td></tr><tr><td>S04</td><td>3s</td><td>品牌字卡与产品全景</td><td>后期合成</td><td>音乐收束</td></tr></tbody></table></div>
+<p>步骤：先做产品白底图和场景参考图；用图生视频生成 S01-S03，每个镜头 3 个候选；挑选运动最稳定的版本；在剪映或 Premiere 中拼接，加入水滴音效和轻音乐；最后加品牌字卡和字幕。注意：瓶身商标和文字交给后期，不要让模型生成。</p>
+<h2 class="heading-anchor" id="h53">9.2 案例 B：30 秒知识讲解</h2>
+<p>目标：横屏 16:9，30 秒，讲清“为什么天空是蓝色的”。脚本分四段：</p>
+<ol><li>1. 钩子：为什么天空不是紫色的？</li><li>2. 解释：太阳光由不同颜色组成，蓝光更容易被空气分子散射。</li><li>3. 画面：光束穿过大气层、分子散射的动画示意。</li><li>4. 落点：所以白天天空呈蓝色，日落时路径更长，颜色偏红。</li></ol>
+<p>制作时，旁白先录音或生成；再用图生视频生成“光束穿过大气层”“城市天空”“日落”的空镜；最后用字幕和简单动画示意图补充科学信息。知识类视频不要完全依赖 AI 生成科学示意，关键概念要人工检查。</p>
+<h2 class="heading-anchor" id="h54">9.3 案例 C：15 秒竖屏短视频</h2>
+<p>目标：9:16，15 秒，强钩子、快节奏。结构：</p>
+<ul><li>0-2 秒：问题或反常识画面；</li><li>2-7 秒：展示三个关键点；</li><li>7-12 秒：结果或对比；</li><li>12-15 秒：行动号召。</li></ul>
+<p>画面可以用 AI 生成 4 个短镜头，每个 2 至 3 秒，配快节奏音乐和字幕。开头不要放 logo，先给信息；结尾再出现品牌或账号名。</p>
+<h2 class="heading-anchor" id="h55">9.4 复盘</h2>
+<p>每个项目结束后，记录：哪些提示词有效、哪些镜头失败、哪个模型最适合、平均生成次数、总耗时、成本。复盘不是写长篇总结，而是把“下一次可以直接复用”的内容整理成模板。</p>
+</section>
+<section class="chapter">
+<h1 class="heading-anchor" id="h56">第10章 效率、成本与团队协作</h1>
+<h2 class="heading-anchor" id="h57">10.1 成本结构</h2>
+<p>AI 视频的成本包括：平台订阅或积分、API 调用、生成失败的重试、配音和音乐、剪辑时间、人工审核。真正的成本往往不是“每秒多少钱”，而是“每个可用镜头需要生成多少次”。先算有效成本：总花费除以最终可用镜头数。</p>
+<h2 class="heading-anchor" id="h58">10.2 免费与低成本方案</h2>
+<p>预算有限时，可以这样分配：</p>
+<ul><li>用免费额度测试风格和角色；</li><li>用低分辨率、短时长生成草稿；</li><li>只对最终采用的镜头做高清和延长；</li><li>用免费/开源工具做字幕、配音和剪辑；</li><li>用同一个参考图批量生成，减少反复试错。</li></ul>
+<p>注意免费版本的商用限制、水印和导出分辨率。</p>
+<h2 class="heading-anchor" id="h59">10.3 批量生产</h2>
+<p>批量生产的关键是模板化：固定提示词结构、固定角色卡、固定镜头表、固定导出规格。把常用提示词做成“片段库”，按“产品特写、人物情绪、空镜、转场”分类。每次新项目只替换主体和环境，不重新发明流程。</p>
+<h2 class="heading-anchor" id="h60">10.4 团队协作</h2>
+<p>团队协作建议明确四个角色：创意/脚本、生成、剪辑、审核。使用共享文件夹和统一命名；每个镜头保留提示词、种子、模型和版本；审核清单使用附录 B 的表格。不要让所有人同时改同一个工程文件；用版本号和日期区分。</p>
+</section>
+<section class="chapter">
+<h1 class="heading-anchor" id="h61">第11章 版权、伦理与平台合规</h1>
+<h2 class="heading-anchor" id="h62">11.1 版权归属</h2>
+<p>AI 生成内容的版权归属，在不同国家和地区、不同平台条款下并不相同。一般来说，仅由 AI 自动生成、缺少人类创造性贡献的内容，可能难以获得版权保护；但人类的脚本、分镜、剪辑、配音和后期选择，可能构成受保护的贡献。商用前查看平台条款，保留生成记录和人工修改记录。</p>
+<h2 class="heading-anchor" id="h63">11.2 肖像权与声音权</h2>
+<p>使用真实人物形象或声音，必须取得授权。不要用名人、同事、客户或陌生人的脸和声音制作未经同意的视频；不要制作可能误导他人的“名人代言”或“专家推荐”。声音克隆尤其需要明确同意，并保留授权文件。</p>
+<h2 class="heading-anchor" id="h64">11.3 深度合成标识与平台规则</h2>
+<p>在中国境内发布 AI 生成或深度合成内容，需要关注《生成式人工智能服务管理暂行办法》《互联网信息服务深度合成管理规定》等要求，以及平台对 AI 内容的标识规则。不要删除平台自动添加的 AI 标识，也不要用 AI 生成虚假新闻、冒充他人或误导公众。</p>
+<h2 class="heading-anchor" id="h65">11.4 广告与内容合规</h2>
+<p>广告内容要避免虚假宣传、绝对化用语、未授权的品牌标识和医疗、金融等领域的违规承诺。使用 AI 生成的“效果对比”时，要标注为演示或示意图，不能让人误以为是真实疗效或真实数据。</p>
+<h2 class="heading-anchor" id="h66">11.5 伦理清单</h2>
+<p>发布前问自己：</p>
+<ul><li>是否取得了人物、声音、音乐和素材的授权？</li><li>是否可能被误认为真实事件或真实人物发言？</li><li>是否对 AI 生成内容做了必要标识？</li><li>是否使用了受版权保护的影视角色、品牌标识或艺术作品？</li><li>是否涉及未成年人、隐私、暴力、歧视或虚假信息？</li><li>是否愿意公开说明哪些部分由 AI 生成？</li></ul>
+</section>
+<section class="chapter">
+<h1 class="heading-anchor" id="h67">第12章 常见问题与术语</h1>
+<h2 class="heading-anchor" id="h68">12.1 常见问题</h2>
+<p><strong>没有独立显卡，能做 AI 视频吗？</strong></p>
+<p>可以。大多数主流工具在云端运行，本地只需要浏览器。只有自部署开源模型才需要较高显存的 GPU。</p>
+<p><strong>免费工具能商用吗？</strong></p>
+<p>要看具体平台的许可条款。免费版通常有水印、分辨率限制或禁止商用；商用前确认。</p>
+<p><strong>为什么同一个角色每个镜头都不一样？</strong></p>
+<p>文生视频的随机性大。优先使用图生视频、角色参考、固定 seed 和固定风格词；必要时减少镜头运动。</p>
+<p><strong>AI 生成的文字为什么总是乱码？</strong></p>
+<p>模型对精确文字的控制较弱。画面中的文字、数字、品牌标识尽量后期添加，提示词中写“无文字”。</p>
+<p><strong>一条视频应该生成多长？</strong></p>
+<p>单次生成通常 5 至 15 秒。长视频用多个短镜头剪辑，而不是强行让模型一次生成。</p>
+<p><strong>如何避免“AI 味”？</strong></p>
+<p>统一光线和色温，减少过度饱和和慢动作，加入真实环境声，保留手持感和颗粒，不要让每个镜头都完美对称。</p>
+<h2 class="heading-anchor" id="h69">12.2 术语表</h2>
+<div class="table-wrap"><table><thead><tr><th>术语</th><th>含义</th></tr></thead><tbody><tr><td>文生视频</td><td>用文字提示直接生成视频</td></tr><tr><td>图生视频</td><td>用参考图生成视频</td></tr><tr><td>视频生视频</td><td>用已有视频作为输入进行风格化或编辑</td></tr><tr><td>首尾帧</td><td>指定视频开始和结束的画面</td></tr><tr><td>种子</td><td>控制随机性的整数，用于复现结果</td></tr><tr><td>负向提示词</td><td>指定不希望出现的元素</td></tr><tr><td>一致性</td><td>角色、场景、风格在多个镜头间保持稳定</td></tr><tr><td>数字人</td><td>用 AI 生成或驱动的虚拟人物</td></tr><tr><td>口型同步</td><td>让嘴型与配音匹配</td></tr><tr><td>景别</td><td>远景、全景、中景、近景、特写</td></tr><tr><td>运镜</td><td>推、拉、摇、移、跟、环绕、升降</td></tr><tr><td>宽高比</td><td>画面宽度与高度之比，如 9:16、16:9</td></tr><tr><td>响度</td><td>音频的整体音量水平</td></tr><tr><td>深度合成</td><td>用 AI 生成或修改人物、声音、场景的技术</td></tr></tbody></table></div>
+<h2 class="heading-anchor" id="h70">12.3 30 天学习路径</h2>
+<ul><li>第 1 周：熟悉一个工具，完成 3 个 5 秒文生视频练习；</li><li>第 2 周：学习图生视频和角色一致性，完成 1 个 15 秒短片；</li><li>第 3 周：学习配音、字幕和剪辑，完成 1 条完整成片；</li><li>第 4 周：做 3 个不同风格的案例，建立自己的提示词库和检查清单。</li></ul>
+</section>
+<section class="chapter">
+<h1 class="heading-anchor" id="h71">附录 A 提示词模板</h1>
+<h2 class="heading-anchor" id="h72">A.1 产品特写</h2>
+<div class="callout">高端产品广告，[产品]置于[材质/场景]上，[光线/水珠/烟雾等细节]，背景是[色调]渐变；近景微距，镜头[缓慢环绕/推近/固定]，柔光箱反射，商业摄影风格，[时长]，[画幅]，无文字，无品牌标识，画面稳定。</div>
+<h2 class="heading-anchor" id="h73">A.2 人物情绪</h2>
+<div class="callout">写实电影风格，[时间/天气]，[场景]，一位[年龄/服装/特征]的人物[动作]，[环境细节]；[景别]，[机位/运镜]，浅景深，[色调]，环境声只有[声音]，无对白，无字幕。</div>
+<h2 class="heading-anchor" id="h74">A.3 风景空镜</h2>
+<div class="callout">[风格]风格，[时间/天气]，[地点]，[主体景物]，[动态细节]；远景，镜头[缓慢推近/拉远/固定]，[焦段]，[光线]，画面干净，无人物，无文字。</div>
+<h2 class="heading-anchor" id="h75">A.4 动画短片</h2>
+<div class="callout">[动画类型]风格，[场景]，[角色]正在[动作]，[环境细节]；[景别]，镜头[跟随/固定/推近]，色彩[描述]，线条[描述]，[时长]，[画幅]，无文字，无多余角色。</div>
+<h2 class="heading-anchor" id="h76">A.5 教学空镜</h2>
+<div class="callout">明亮的手绘动画风格，[教学场景]，[桌面/黑板/实验器材]，[光线]，[动态细节]；中景，镜头缓慢推进，暖色，画面干净，无人物，无文字。</div>
+</section>
+<section class="chapter">
+<h1 class="heading-anchor" id="h77">附录 B 分镜表与检查清单</h1>
+<h2 class="heading-anchor" id="h78">B.1 分镜表</h2>
+<div class="table-wrap"><table><thead><tr><th>镜头</th><th>时长</th><th>景别</th><th>画面</th><th>运镜</th><th>声音</th><th>状态</th></tr></thead><tbody><tr><td>S01</td><td></td><td></td><td></td><td></td><td></td><td></td></tr><tr><td>S02</td><td></td><td></td><td></td><td></td><td></td><td></td></tr><tr><td>S03</td><td></td><td></td><td></td><td></td><td></td><td></td></tr><tr><td>S04</td><td></td><td></td><td></td><td></td><td></td><td></td></tr></tbody></table></div>
+<h2 class="heading-anchor" id="h79">B.2 发布前检查清单</h2>
+<ul><li>开头 3 秒是否有钩子？</li><li>画面是否清晰、稳定、无闪烁？</li><li>人物脸、手、服装是否一致？</li><li>字幕是否有错别字？</li><li>声音是否清晰、无爆音、音画同步？</li><li>是否使用了未授权的人物、声音、音乐或品牌？</li><li>是否添加了必要的 AI 标识？</li><li>画幅、分辨率、帧率是否符合平台要求？</li><li>导出文件是否有黑帧、卡顿或音画不同步？</li><li>是否保存了提示词、种子、参考图和工程文件？</li></ul>
+</section>
+<section class="chapter">
+<h1 class="heading-anchor" id="h80">附录 C 工具与参考链接</h1>
+<p>以下链接用于进一步了解工具和官方说明。产品和政策会变化，请以官网为准。</p>
+<ul><li>Google Veo 文档：<a href="https://docs.cloud.google.com/gemini/platform/models/veo" target="_blank" rel="noopener">https://docs.cloud.google.com/gemini/platform/models/veo</a></li><li>OpenAI Sora 页面：<a href="https://openai.com/index/sora-2/" target="_blank" rel="noopener">https://openai.com/index/sora-2/</a></li><li>可灵 AI：<a href="https://kling.ai/" target="_blank" rel="noopener">https://kling.ai/</a></li><li>即梦 AI：<a href="https://jimeng.jianying.com/" target="_blank" rel="noopener">https://jimeng.jianying.com/</a></li><li>通义万相：<a href="https://tongyi.aliyun.com/wanxiang/" target="_blank" rel="noopener">https://tongyi.aliyun.com/wanxiang/</a></li><li>阿里云万相视频提示词指南：<a href="https://www.alibabacloud.com/help/zh/model-studio/wan3-video-generation-prompt-guide" target="_blank" rel="noopener">https://www.alibabacloud.com/help/zh/model-studio/wan3-video-generation-prompt-guide</a></li><li>Runway：<a href="https://runwayml.com/" target="_blank" rel="noopener">https://runwayml.com/</a></li><li>Adobe Firefly：<a href="https://www.adobe.com/products/firefly.html" target="_blank" rel="noopener">https://www.adobe.com/products/firefly.html</a></li><li>剪映：<a href="https://www.capcut.cn/" target="_blank" rel="noopener">https://www.capcut.cn/</a></li><li>ElevenLabs：<a href="https://elevenlabs.io/" target="_blank" rel="noopener">https://elevenlabs.io/</a></li><li>Suno：<a href="https://suno.com/" target="_blank" rel="noopener">https://suno.com/</a></li></ul>
+<div class="callout">最后提醒：工具只是放大器。真正决定视频质量的，是你的脚本、分镜、审美判断和反复修改。先用 AI 完成一条小视频，再逐步增加复杂度；这比收藏一百个工具更有用。</div>
+</section>
+<footer class="page-footer"><p>本页由《AI 视频生成实战教程》Markdown 源文件生成。PDF 与 Word 版本可在页面顶部下载。</p><p class="back-to-top"><a href="#top">回到顶部 ↑</a></p></footer>
+</main>
+</div>
+
+<script>
+(function () {
+  const sidebar = document.getElementById('sidebar');
+  const backdrop = document.getElementById('sidebarBackdrop');
+  const toggle = document.getElementById('tocToggle');
+  const count = document.getElementById('tocCount');
+  const links = Array.from(document.querySelectorAll('#toc a'));
+  count.textContent = links.length + ' 个条目';
+
+  function closeSidebar() {
+    sidebar.classList.remove('open');
+    backdrop.classList.remove('show');
+    toggle.setAttribute('aria-expanded', 'false');
+  }
+  toggle.setAttribute('aria-expanded', 'false');
+  toggle.addEventListener('click', function () {
+    const opening = !sidebar.classList.contains('open');
+    sidebar.classList.toggle('open', opening);
+    backdrop.classList.toggle('show', opening);
+    toggle.setAttribute('aria-expanded', opening ? 'true' : 'false');
+  });
+  backdrop.addEventListener('click', closeSidebar);
+  links.forEach(function (link) {
+    link.addEventListener('click', function () {
+      if (window.matchMedia('(max-width: 960px)').matches) closeSidebar();
+    });
+  });
+
+  const headings = links.map(function (link) {
+    return document.querySelector(link.getAttribute('href'));
+  }).filter(Boolean);
+  if ('IntersectionObserver' in window && headings.length) {
+    const observer = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (!entry.isIntersecting) return;
+        links.forEach(function (link) { link.classList.remove('active'); });
+        const active = links.find(function (link) {
+          return link.getAttribute('href') === '#' + entry.target.id;
+        });
+        if (active) active.classList.add('active');
+      });
+    }, { rootMargin: '-5% 0px -82% 0px', threshold: 0 });
+    headings.forEach(function (heading) { observer.observe(heading); });
+  }
+})();
+</script>
+
+</body>
+</html>
